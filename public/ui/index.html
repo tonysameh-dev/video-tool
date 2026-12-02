@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>استوديو الفيديو — إنتاج احترافي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --canvas:#F3F1EC;
+    --card:#FFFFFF;
+    --ink:#14150F;
+    --muted:#6B6B63;
+    --line:#E2DFD6;
+    --accent:#FF5A3C;
+    --accent-ink:#FFF5F2;
+    --teal:#1E6B5C;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(20,21,15,.05), 0 12px 32px -12px rgba(20,21,15,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--canvas);color:var(--ink);font-family:'Cairo',system-ui,sans-serif}
+  body{font-weight:400;line-height:1.55}
+  button,input,select,textarea{font-family:inherit;color:inherit}
+  button{cursor:pointer}
+
+  .wrap{max-width:1360px;margin:0 auto;padding:0 28px}
+
+    .topbar{
+    position:sticky;top:0;z-index:20;
+    background:rgba(243,241,236,.86);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .wrap{display:flex;align-items:center;gap:18px;height:72px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:19px;letter-spacing:-.2px}
+  .brand .mark{
+    width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;
+    display:grid;place-items:center;font-size:15px;font-weight:900;
+    position:relative;overflow:hidden;
+  }
+  .brand .mark::after{content:"";position:absolute;inset:auto -4px -6px -4px;height:12px;background:var(--accent);transform:rotate(-8deg)}
+  .brand small{display:block;font-weight:600;font-size:11px;color:var(--muted);letter-spacing:.2px;line-height:1}
+  .spacer{flex:1}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;
+    border:1px solid var(--line);background:var(--card);font-size:12.5px;font-weight:600;color:var(--muted);
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#C9C6BC}
+  .dot.ok{background:#2BB673;box-shadow:0 0 0 4px rgba(43,182,115,.14)}
+  .dot.bad{background:#E33D3D}
+
+    main.wrap{padding-top:28px;padding-bottom:80px}
+  .page{display:none}
+  .page.on{display:block}
+  .page-title{margin:0 0 22px}
+  .page-title h2{margin:0;font-size:24px;font-weight:900;letter-spacing:-.3px}
+  .page-title p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+  .narrow{max-width:780px;margin:0 auto}
+  .edit-grid{display:grid;grid-template-columns:392px minmax(0,1fr);gap:28px;align-items:start}
+  .set-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+  .nav{display:flex;gap:4px;margin-inline-start:14px;flex-wrap:wrap}
+  .nav a{padding:8px 14px;border-radius:10px;font-size:13px;font-weight:800;color:var(--muted);text-decoration:none;transition:.15s}
+  .nav a:hover{background:rgba(20,21,15,.06);color:var(--ink)}
+  .nav a.on{background:var(--ink);color:#fff}
+  @media (max-width:1180px){ .set-grid{grid-template-columns:1fr 1fr} }
+  @media (max-width:1080px){ .edit-grid,.set-grid{grid-template-columns:1fr} .topbar .wrap{height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap} }
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel + .panel{margin-top:18px}
+  .panel-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .panel-h h3{margin:0;font-size:14px;font-weight:800;letter-spacing:-.1px}
+  .panel-h .n{
+    width:22px;height:22px;border-radius:7px;background:var(--canvas);border:1px solid var(--line);
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;color:var(--muted)
+  }
+  .panel-b{padding:18px 20px}
+
+    .drop{
+    border:1.5px dashed #CFCBC0;border-radius:14px;background:#FBFAF7;
+    padding:26px 18px;text-align:center;transition:.18s border-color,.18s background;
+  }
+  .drop.hot{border-color:var(--accent);background:#FFF4F1}
+  .drop .ico{font-size:26px;line-height:1;margin-bottom:8px}
+  .drop b{display:block;font-size:14.5px;font-weight:800;margin-bottom:2px}
+  .drop span{font-size:12.5px;color:var(--muted)}
+  .filecard{display:none;gap:12px;align-items:center}
+  .filecard.show{display:flex}
+  .filecard .poster{width:120px;height:68px;border-radius:10px;object-fit:cover;background:#000;border:1px solid var(--line)}
+  .filecard .meta{flex:1;min-width:0}
+  .filecard .meta b{display:block;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .filecard .meta span{font-size:11.5px;color:var(--muted)}
+  .ghost{border:1px solid var(--line);background:var(--card);border-radius:9px;height:30px;padding:0 10px;font-size:11.5px;font-weight:700;color:var(--muted)}
+  .ghost:hover{border-color:#C9C5B9;color:var(--ink)}
+
+    .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  label.l{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:6px;letter-spacing:.1px}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .seg.two{grid-template-columns:1fr 1fr}
+  .seg.three{grid-template-columns:repeat(3,1fr)}
+  .seg button{
+    border:1px solid var(--line);background:var(--card);border-radius:10px;
+    padding:9px 4px;font-size:12px;font-weight:700;color:var(--muted);transition:.15s;
+  }
+  .seg button:hover{border-color:#C9C5B9}
+  .seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  select,input[type=text],input[type=number]{
+    width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    padding:0 12px;font-size:13px;font-weight:600;outline:none;
+  }
+  select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,90,60,.12)}
+  textarea{
+    width:100%;min-height:118px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    padding:10px 12px;font-size:13px;font-weight:600;line-height:1.9;outline:none;resize:vertical;
+  }
+  textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,90,60,.12)}
+  .sub{display:none;border:1px dashed var(--line);border-radius:12px;padding:14px;margin:12px 0 16px}
+  .up{display:flex;align-items:center;gap:8px}
+  .up .nm{flex:1;min-width:0;font-size:12px;color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .switches{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+  .sw{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink)}
+  .sw input{appearance:none;width:36px;height:20px;border-radius:999px;background:#D9D6CC;position:relative;transition:.18s;margin:0;cursor:pointer}
+  .sw input::after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .sw input:checked{background:var(--ink)}
+  .sw input:checked::after{transform:translateX(-16px)}
+
+    .stage{position:relative;border-radius:var(--radius);overflow:hidden;background:#0D0E0B;box-shadow:var(--shadow);aspect-ratio:16/9}
+  .stage video{width:100%;height:100%;object-fit:contain;display:none}
+  .stage .empty{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;color:#8B8C82}
+  .stage .empty b{color:#EDEDE6;font-size:15px;font-weight:800}
+  .stage .empty span{font-size:12.5px}
+  .stage .badge{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700;backdrop-filter:blur(8px)}
+  .playerbar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);background:var(--card);border-radius:0 0 var(--radius) var(--radius)}
+  .playerbar input[type=range]{flex:1;accent-color:var(--ink)}
+  .timecode{font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;color:var(--muted)}
+  .play{width:38px;height:38px;border-radius:50%;border:none;background:var(--ink);color:#fff;font-size:14px;display:grid;place-items:center}
+
+    .cta{
+    width:100%;height:52px;border:none;border-radius:13px;background:var(--accent);color:var(--accent-ink);
+    font-size:15px;font-weight:900;letter-spacing:-.2px;margin-top:18px;transition:.15s;
+    display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px -10px rgba(255,90,60,.8);
+  }
+  .cta:hover{transform:translateY(-1px);filter:brightness(1.04)}
+  .cta:disabled{opacity:.5;transform:none;cursor:not-allowed;box-shadow:none}
+  .cta.ink{background:var(--ink);color:#fff;box-shadow:0 10px 24px -12px rgba(20,21,15,.7)}
+  .cta.teal{background:var(--teal);color:#fff;box-shadow:0 10px 24px -12px rgba(30,107,92,.7)}
+  .cta.small{height:40px;font-size:13px;margin-top:10px;border-radius:10px}
+
+  .prog{margin-top:14px;display:none}
+  .prog.show{display:block}
+  .bar{height:8px;border-radius:99px;background:#E7E4DA;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:var(--ink);border-radius:99px;transition:width .35s}
+  .prog .stage-line{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:7px;gap:10px}
+  .err{background:#FFF0EE;border:1px solid #FFD3CC;color:#8E1F10;border-radius:10px;padding:10px 12px;font-size:12px;margin-top:10px;display:none;white-space:pre-wrap;max-height:160px;overflow:auto}
+  .err.show{display:block}
+
+    .out{display:none;margin-top:18px}
+  .out.show{display:block}
+  video.outvid{width:100%;border-radius:12px;background:#000;max-height:420px}
+  .outrow{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  a.dl{
+    display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:10px;
+    background:var(--ink);color:#fff;text-decoration:none;font-size:12.5px;font-weight:800;
+  }
+  a.dl.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .outrow .note{font-size:11.5px;color:var(--muted);font-weight:600}
+
+    .words{max-height:340px;overflow:auto;padding:4px 2px}
+  .wrow{display:grid;grid-template-columns:1fr 58px 58px 30px;gap:6px;align-items:center;margin-bottom:6px}
+  .wrow input{height:32px;font-size:11.5px;border-radius:8px;padding:0 8px;font-variant-numeric:tabular-nums}
+  .wrow .t{font-size:12.5px;font-weight:700;text-align:right;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wrow button{border:none;background:transparent;color:#BDB9AE;font-size:15px}
+  .wrow button:hover{color:var(--accent)}
+  .empty-note{font-size:12px;color:var(--muted);line-height:1.6}
+
+  footer.wrap{padding:28px 28px 48px;color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line)}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;
+    background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;padding:11px 18px;border-radius:11px;
+    transition:.25s;z-index:50;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark">▶</div>
+      <div>استوديو الفيديو<small>كابشن عربي تلقائي · تلوين · صوت سينمائي · إصدار 27-11</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#story" data-page="story">✦ من سكريبت</a>
+      <a href="#edit" data-page="edit">🎞 مونتاج فيديو</a>
+      <a href="#settings" data-page="settings">⚙ الإعدادات</a>
+      <a href="#result" data-page="result">⏱ النتيجة</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="statusText">بيتصل بالسيرفر…</span></div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section class="page on" id="pg-story">
+    <div class="narrow">
+      <div class="page-title"><h2>فيديو من سكريبت</h2><p>اكتب السكريبت واضغط الزرار — هو يقسّم المشاهد ويختار الرسومات والصوت لوحده، من غير أي اختيارات منك.</p></div>
+      <section class="panel">
+      <div class="panel-h"><span class="n">✦</span><h3>السكريبت</h3></div>
+      <div class="panel-b">
+        <div class="field">
+          <label class="l">السكريبت — سطر فاضي بين المشاهد · ## قسم · # عنوان · [رسمة: ساعة] أو [رسمة: مخ + قلب] · *كلمة مميزة*</label>
+          <textarea id="storyText" style="min-height:230px" placeholder="## هيحصل إيه؟&#10;# ساعة واحدة&#10;[رسمة: ساعة]&#10;الحل في *ساعة واحدة* بس، مش أكتر.&#10;&#10;# تجربة حقيقية&#10;مش كلام جدات... *تجربة حقيقية* اتعملت على ناس.&#10;&#10;## الخلاصة&#10;# الرقم&#10;٨٥٪ من الناس بيستسلموا في الأسبوع الأول."></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px"><div class="note" id="storyEst">0 كلمة</div><button class="ghost" id="storySample" type="button">سكريبت تجريبي</button></div>
+        </div>
+        <button class="cta teal" id="storyBtn">🎬 اعمل الفيديو من السكريبت</button>
+        <div class="note" style="margin-top:8px">هو هيختار كل حاجة لوحده. الألوان والموسيقى والكابشن والتتر من <a href="#settings" style="color:var(--accent);font-weight:800">صفحة الإعدادات</a>. الصوت محتاج إنترنت.</div>
+        <details class="adv" id="advOpts">
+          <summary>⚙ خيارات متقدمة (اختياري — مش لازم تفتحها)</summary>
+          <div class="adv-b">
+        <div class="field">
+          <label class="l">شكل الفيديو</label>
+          <select id="storySize">
+            <option value="shorts" selected>رأسي 9:16 (شورتس / ريلز / ستوري)</option>
+            <option value="youtube">أفقي 16:9 (يوتيوب)</option>
+          </select>
+        </div>
+        <div class="field" id="gemKeyBox">
+          <label class="l">مفتاح Gemini (مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>) — بيتحفظ على جهازك بس</label>
+          <input type="password" id="gemKey" placeholder="AIza..." autocomplete="off" dir="ltr" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label class="l">الصوت</label>
+            <select id="storyVoice">
+              <optgroup label="Gemini من Google AI Studio — مصري طبيعي (محتاج مفتاح)">
+                <option value="gemini:Kore" selected>Kore — أنثى (مصري)</option>
+                <option value="gemini:Leda">Leda — أنثى هادية (مصري)</option>
+                <option value="gemini:Aoede">Aoede — أنثى خفيفة (مصري)</option>
+                <option value="gemini:Zephyr">Zephyr — أنثى (مصري)</option>
+                <option value="gemini:Puck">Puck — ذكر حماسي (مصري)</option>
+                <option value="gemini:Charon">Charon — ذكر هادي (مصري)</option>
+                <option value="gemini:Fenrir">Fenrir — ذكر (مصري)</option>
+                <option value="gemini:Orus">Orus — ذكر رصين (مصري)</option>
+              </optgroup>
+              <optgroup label="edge-tts — مجاني بس فصحى أكتر">
+              <option value="ar-EG-SalmaNeural">سلمى — مصري (أنثى)</option>
+              <option value="ar-EG-ShakirNeural">شاكر — مصري (ذكر، أضعف في العامية)</option>
+              <option value="ar-SA-ZariyahNeural">زارية — سعودي (أنثى)</option>
+              <option value="ar-SA-HamedNeural">حامد — سعودي (ذكر)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field">
+            <label class="l">سرعة الكلام</label>
+            <select id="storyRate">
+              <option value="-10%">أهدى شوية</option>
+              <option value="+0%" selected>عادية</option>
+              <option value="+10%">أسرع شوية</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="l">نبرة الأداء</label>
+            <select id="storyTone">
+              <option value="calm">هادية (شرح)</option>
+              <option value="excited" selected>متحمسة (مقدّم عرض)</option>
+              <option value="hype">حماسية جداً (مسرحية)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="l">صور للمشاهد (اختياري — بتتوزع على المشاهد بالترتيب وبتتحرك)</label>
+          <div class="up">
+            <button class="ghost" id="storyImgBtn" type="button">إضافة صور</button>
+            <span class="nm" id="storyImgName">بدون</span>
+            <button class="ghost" id="storyImgClear" type="button">✕</button>
+            <input type="file" id="storyImgFile" accept="image/*" multiple hidden />
+          </div>
+          <div class="up">
+            <button class="ghost" id="storyClipBtn" type="button">إضافة تسجيل شاشة (فيديو)</button>
+            <span class="nm" id="storyClipName">بدون</span>
+            <button class="ghost" id="storyClipClear" type="button">✕</button>
+            <input type="file" id="storyClipFile" accept="video/mp4,video/webm,video/quicktime" multiple hidden />
+          </div>
+          <div class="hint">التسجيل بيظهر صامت في مشهد «شرح شاشة» بس، وبتختاره لكل مشهد من خطوة مراجعة المشاهد.</div>
+        </div>
+        <section id="directorSection">
+          <label class="l"><input type="checkbox" id="directorOn" /> مخرج ذكي (Groq): يفهم السكريبت ويختار المشهد والرسمة ويوقّت ظهورها مع الكلمة</label>
+          <div class="field" id="groqKeyBox" style="display:none">
+            <label class="l">مفتاح Groq (من <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>) — مش بيتحفظ: بيفضل في الصفحة المفتوحة بس ويتمسح لما تقفلها أو تعمل ريفريش، وهتحطه كل مرة. والسكريبت بيتبعت لـ Groq للتحليل. بديل: متغير GROQ_API_KEY على جهازك</label>
+            <input type="password" id="groqKey" placeholder="gsk_..." autocomplete="off" dir="ltr" />
+          </div>
+          <p class="note">من غير مفتاح أو لو Groq فشل، الأداة بتكمّل بالطريقة القديمة. ممكن يكون له تكلفة أو حد استخدام حسب حسابك. راجع المشاهد قبل التصدير.</p>
+        </section>
+        <section id="visualPlanSection">
+          <label class="l" for="visualMode">الرسومات القديمة + مشاهد مترابطة</label>
+          <select id="visualMode">
+            <option value="mixed" selected>متكامل: اقتراح مشاهد مترابطة مع الحفاظ على البسيط</option>
+            <option value="classic">القديم فقط: نفس الرسومات والصور والعدادات</option>
+            <option value="process">اقتراح خطوات لكل مشهد</option>
+            <option value="compare">اقتراح مقارنة لكل مشهد</option>
+            <option value="cause">اقتراح سبب ونتيجة لكل مشهد</option>
+            <option value="diagram">اقتراح شرح بعناصر لكل مشهد</option>
+            <option value="timeline">خط زمني متحرك: محطات وتواريخ قابلة للتعديل</option>
+          </select>
+          <p class="note">الجديد بيستخدم نفس مكتبة الرسومات في تكوينات بعناصر ومسارات وحركة متتابعة. القديم يفضل متاح لكل مشهد. مفيش عناوين أو علاقات بتتضاف للصوت.</p>
+          <button class="ghost" id="visualPlanBtn" type="button">معاينة خطة المشاهد / تحديثها</button>
+          <p class="note" id="visualPlanStatus" role="status">من غير صوت. لو المخرج الذكي (Groq) مفعّل، التحديث بيبعت السكريبت لـ Groq (ممكن يستهلك من حسابك). راجع الاقتراحات قبل عمل الفيديو.</p>
+          <div id="visualPlanCards"></div>
+        </section>
+        <label class="sw" style="margin:4px 0 8px;display:flex;gap:8px;align-items:center">🗣️ تحسين النطق (أرقام → كلام. وتشكيل العامية لأصوات edge بس) <input type="checkbox" id="storyFixPron" checked></label>
+        <label class="sw" style="margin:4px 0 8px;display:flex;gap:8px;align-items:center">⚡ إيقاع سريع (قطع ورسمة جديدة كل ~3 ثواني — أحسن للشورتس والاحتفاظ بالمشاهد) <input type="checkbox" id="storyFast" checked></label>
+        <label class="sw" style="margin:4px 0 12px;display:flex;gap:8px;align-items:center">🩺 أضف تنبيه في آخر الفيديو («للتوعية فقط، ولا تغني عن استشارة الطبيب») <input type="checkbox" id="storyDisclaimer" checked></label>
+          </div>
+        </details>
+      </div>
+    </section>
+    </div>
+  </section>
+
+  <section class="page" id="pg-edit">
+    <div class="page-title"><h2>مونتاج فيديو</h2><p>ارفع فيديو واعمله كابشن عربي تلقائي وتلوين وتتر. الشكل والموسيقى من <a href="#settings" style="color:var(--accent);font-weight:800">الإعدادات</a>.</p></div>
+    <div class="edit-grid">
+      <div>
+        <section class="panel">
+      <div class="panel-h"><span class="n">1</span><h3>الفيديو</h3></div>
+      <div class="panel-b">
+        <div class="drop" id="drop">
+          <div class="ico">⬆</div>
+          <b>اسحب الفيديو هنا أو اضغط للاختيار</b>
+          <span>MP4 · MOV · MKV — لحد 6 جيجا</span>
+        </div>
+        <input type="file" id="file" accept="video/*" hidden />
+        <div class="filecard" id="filecard">
+          <img class="poster" id="poster" alt="" />
+          <div class="meta">
+            <b id="fname">—</b>
+            <span id="fmeta">—</span>
+          </div>
+          <button class="ghost" id="changeBtn">تغيير</button>
+        </div>
+        <button class="cta small ink" id="transcribeBtn" style="display:none">⏱ استخراج الكابشن تلقائيًا (Whisper محلي)</button>
+        <div class="prog" id="tprog">
+          <div class="bar"><i id="tbar"></i></div>
+          <div class="stage-line"><span id="tstage">…</span><span id="tpct">0%</span></div>
+        </div>
+      </div>
+    </section>
+        <section class="panel">
+          <div class="panel-h"><span class="n">2</span><h3>الرندر</h3></div>
+          <div class="panel-b">
+                <button class="cta" id="renderBtn">⬤ رندر الفيديو النهائي</button>
+
+          </div>
+        </section>
+      </div>
+      <div>
+        <div class="stage" id="stage">
+      <video id="vid" playsinline></video>
+      <div class="empty" id="empty">
+        <div style="font-size:30px">🎬</div>
+        <b>لسه مفيش فيديو</b>
+        <span>ارفع فيديو من لوحة «الفيديو» اللي جنبه وابدأ</span>
+      </div>
+      <div class="badge" id="badge" style="display:none">معاينة — الرندر النهائي يجي بالألوان والحركة</div>
+    </div>
+    <div class="playerbar">
+      <button class="play" id="playBtn">▶</button>
+      <input type="range" id="seek" min="0" max="100" value="0" />
+      <span class="timecode" id="tc">00:00 / 00:00</span>
+    </div>
+        <div class="panel" style="margin-top:18px">
+      <div class="panel-h"><h3>نص الكابشن</h3><div class="spacer"></div><span class="note" id="wcount">0 كلمة</span></div>
+      <div class="panel-b">
+        <div id="wordsEmpty" class="empty-note">
+          اضغط «استخراج الكابشن تلقائيًا» وهيقرأ الكلام من الفيديو ويحط التوقيت لكل كلمة.
+          تقدر بعدين تعدّل أي كلمة أو توقيتها من هنا.
+        </div>
+        <div class="words" id="words"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="ghost" style="height:36px" id="addWord">+ إضافة كلمة</button>
+          <button class="ghost" style="height:36px" id="clearWords">مسح الكل</button>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="pg-settings">
+    <div class="page-title"><h2>الإعدادات</h2><p>بتتطبّق على «فيديو من سكريبت» و«مونتاج فيديو» الاتنين.</p></div>
+    <div class="set-grid">
+      <div><section class="panel">
+      <div class="panel-h"><span class="n">1</span><h3>الشكل والحركة</h3></div>
+      <div class="panel-b">
+        <div class="field">
+          <label class="l">المقاس</label>
+          <select id="size"></select>
+        </div>
+        <div class="field">
+          <label class="l">ستايل الكابشن</label>
+          <div class="seg" id="styleSeg"></div>
+        </div>
+        <div class="field">
+          <label class="l">اللون</label>
+          <div class="seg three" id="paletteSeg"></div>
+        </div>
+        <div class="field">
+          <label class="l">تلوين الصورة</label>
+          <select id="grade"></select>
+        </div>
+        <div class="field">
+          <label class="l">حركة الكاميرا</label>
+          <div class="seg two" id="cameraSeg"></div>
+        </div>
+        <div class="field">
+          <label class="l">انتقال البداية</label>
+          <div class="seg three" id="transSeg"></div>
+        </div>
+        <div class="field">
+          <label class="l">منطقة الكابشن</label>
+          <div class="seg two">
+            <button data-k="place" data-v="bottom" class="on">تحت</button>
+            <button data-k="place" data-v="center">في النص</button>
+          </div>
+        </div>
+      </div>
+    </section></div>
+      <div><section class="panel">
+      <div class="panel-h"><span class="n">2</span><h3>الصوت</h3></div>
+      <div class="panel-b">
+        <div class="field">
+          <label class="l">موسيقى خلفية</label>
+          <select id="music"></select>
+        </div>
+        <div class="field" style="display:flex;align-items:center;gap:12px">
+          <input type="range" id="mvol" min="0" max="0.6" step="0.02" style="flex:1;accent-color:var(--ink)" />
+          <span class="timecode" id="mvolv">18%</span>
+        </div>
+        <div class="switches">
+          <label class="sw">خفض الموسيقى وقت الكلام <input type="checkbox" id="duck" checked></label>
+          <label class="sw">مؤثرات انتقالات <input type="checkbox" id="sfx" checked></label>
+        </div>
+      </div>
+    </section></div>
+      <div><section class="panel">
+      <div class="panel-h"><span class="n">3</span><h3>تفاصيل الإخراج</h3></div>
+      <div class="panel-b">
+        <div class="field">
+          <label class="l">هوك أول ثانيتين (اختياري)</label>
+          <input type="text" id="hook" placeholder="مثال: ٩٠٪ بيغلطوا هنا" />
+        </div>
+        <div class="field">
+          <label class="l">اسم/لقب في البداية (اختياري)</label>
+          <input type="text" id="lowerThird" placeholder="اسمك أو اسم القناة" />
+        </div>
+        <div class="field">
+          <label class="l">دعوة آخر الفيديو (اختياري)</label>
+          <input type="text" id="cta" placeholder="اشترك في القناة" />
+        </div>
+        <div class="switches">
+          <label class="sw">فينيت (تعتيم الأطراف) <input type="checkbox" id="vignette" checked></label>
+          <label class="sw">حبيبات فيلم <input type="checkbox" id="grain" checked></label>
+          <label class="sw">شريط تقدّم <input type="checkbox" id="progress" checked></label>
+          <label class="sw">فيد آخر الفيديو <input type="checkbox" id="fadeOut" checked></label>
+          <label class="sw">قطع (jump cuts) <input type="checkbox" id="cut" checked></label>
+          <label class="sw">زووم بالكابشن <input type="checkbox" id="zoom" checked></label>
+        </div>
+        <div class="switches" style="margin-top:14px">
+          <label class="sw">🎞 تتر النهاية (زي المسلسلات) <input type="checkbox" id="credits"></label>
+        </div>
+        <div class="sub" id="creditsBox">
+          <div class="field">
+            <label class="l">عنوان التتر (اسم القناة / الفيديو)</label>
+            <input type="text" id="creditsHeading" placeholder="مثال: قناة اسمك" />
+          </div>
+          <div class="field">
+            <label class="l">الأسماء — كل سطر اسم، أو «الدور: الاسم»</label>
+            <textarea id="creditsText" placeholder="فكرة وتقديم: اسمك&#10;مونتاج: اسمك&#10;موسيقى: اسم المصدر&#10;شكر خاص: اسم"></textarea>
+          </div>
+          <div class="field">
+            <label class="l">مدة التتر (ثواني)</label>
+            <input type="number" id="creditsDuration" min="3" max="60" step="1" />
+          </div>
+          <div class="field">
+            <label class="l">لوجو فوق التتر (اختياري)</label>
+            <div class="up">
+              <button class="ghost" id="creditsLogoBtn" type="button">اختيار صورة</button>
+              <span class="nm" id="creditsLogoName">بدون</span>
+              <button class="ghost" id="creditsLogoClear" type="button">✕</button>
+              <input type="file" id="creditsLogoFile" accept="image/*" hidden />
+            </div>
+          </div>
+          <div class="field">
+            <label class="l">خلفية التتر (اختياري — الافتراضي أسود)</label>
+            <div class="up">
+              <button class="ghost" id="creditsBgBtn" type="button">اختيار صورة</button>
+              <span class="nm" id="creditsBgName">بدون</span>
+              <button class="ghost" id="creditsBgClear" type="button">✕</button>
+              <input type="file" id="creditsBgFile" accept="image/*" hidden />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section></div>
+    </div>
+  </section>
+
+  <section class="page" id="pg-result">
+    <div class="narrow">
+      <div class="page-title"><h2>النتيجة</h2><p>التقدّم بيظهر هنا، والفيديو الجاهز بيظهر تحته لما يخلص.</p></div>
+      <section class="panel">
+        <div class="panel-h"><span class="n">⏱</span><h3>حالة الرندر</h3></div>
+        <div class="panel-b">
+          <div class="empty-note" id="resultEmpty">مفيش رندر شغال دلوقتي. ابدأ من «فيديو من سكريبت» أو «مونتاج فيديو».</div>
+          <div class="prog" id="rprog">
+          <div class="bar"><i id="rbar"></i></div>
+          <div class="stage-line"><span id="rstage">…</span><span id="rpct">0%</span></div>
+        </div>
+        <div class="err" id="rerr"></div>
+
+        </div>
+      </section>
+      <div class="out panel" id="out">
+      <div class="panel-h"><h3>✅ الفيديو خلص</h3><div class="spacer"></div><span class="note" id="outspec"></span></div>
+      <div class="panel-b">
+        <video class="outvid" id="outvid" controls></video>
+        <div class="outrow">
+          <a class="dl" id="download" href="#" download>⬇ تحميل MP4</a>
+          <a class="dl alt" id="openfile" href="#" target="_blank">فتح في نافذة</a>
+          <a class="dl alt" id="thumb" href="#" target="_blank" style="display:none">تحميل الغلاف</a>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Remotion 4 · Whisper محلي · بدون خدمات مدفوعة</span>
+  <span id="sysinfo"></span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+const state = {
+  video: null,
+  words: [],
+  cfg: {},
+  settings: null,
+  renderJob: null,
+};
+
+const fmt = (s) => {
+  s = Math.max(0, s || 0);
+  const m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+};
+const toast = (msg) => {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400);
+};
+const setProgress = (el, pct, stageEl, pctEl, stage) => {
+  const box = $(el);
+  box.classList.add('show');
+  const bar = box.querySelector('.bar > i');
+  if (bar) bar.style.width = Math.round(pct * 100) + '%';
+  if (stageEl && stage) $(stageEl).textContent = stage;
+  if (pctEl) $(pctEl).textContent = Math.round(pct * 100) + '%';
+};
+
+async function boot() {
+  try {
+    const [health, settings] = await Promise.all([
+      fetch('/api/health').then(r => r.json()),
+      fetch('/api/settings').then(r => r.json()),
+    ]);
+    state.settings = settings;
+    state.cfg = {...settings.DEFAULTS};
+    $('#dot').className = 'dot ok';
+    $('#statusText').textContent = 'السيرفر جاهز';
+    $('#sysinfo').textContent = `${health.cpus} معالج · ${health.freeMemGB} جيجا RAM حرة`;
+    buildControls(settings);
+  } catch (e) {
+    $('#dot').className = 'dot bad';
+    $('#statusText').textContent = 'السيرفر مش شغال — شغّل npm start';
+  }
+}
+
+function buildControls(s) {
+  $('#size').innerHTML = Object.entries(s.SIZES)
+    .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+  $('#size').value = state.cfg.size;
+
+  $('#styleSeg').innerHTML = Object.entries(s.STYLES)
+    .map(([k, v]) => `<button data-k="style" data-v="${k}">${v.label}</button>`).join('');
+  $('#paletteSeg').innerHTML = Object.entries(s.PALETTES)
+    .map(([k, v]) => `<button data-k="palette" data-v="${k}" title="${v.label}"
+      style="display:flex;align-items:center;gap:6px;justify-content:center">
+      <i style="width:9px;height:9px;border-radius:50%;background:${v.accent};display:inline-block"></i>${v.label.split(' ')[0]}</button>`).join('');
+  $('#grade').innerHTML = Object.entries(s.GRADES)
+    .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+  $('#cameraSeg').innerHTML = Object.entries(s.CAMERAS)
+    .map(([k, v]) => `<button data-k="camera" data-v="${k}">${v.label}</button>`).join('');
+  $('#transSeg').innerHTML = Object.entries(s.TRANSITIONS)
+    .map(([k, v]) => `<button data-k="transitionIn" data-v="${k}">${v.label}</button>`).join('');
+  $('#music').innerHTML = '<option value="">بدون موسيقى</option>' +
+    s.music.map(m => `<option value="${m.file}">${m.label}</option>`).join('');
+
+  $$('[data-k]').forEach(b => {
+    const k = b.dataset.k, v = b.dataset.v;
+    b.classList.toggle('on', String(state.cfg[k]) === v);
+    b.onclick = () => {
+      state.cfg[k] = v;
+      $$(`[data-k="${k}"]`).forEach(x => x.classList.toggle('on', x === b));
+    };
+  });
+  ['grade','music','size'].forEach(id => {
+    const key = id === 'size' ? 'size' : id;
+    $('#' + id).value = state.cfg[key] || '';
+    $('#' + id).onchange = (e) => { state.cfg[key] = e.target.value; };
+  });
+  ['hook','lowerThird','cta'].forEach(id => {
+    $('#' + id).value = state.cfg[id] || '';
+    $('#' + id).oninput = (e) => { state.cfg[id] = e.target.value; };
+  });
+  ['duck','sfx','vignette','grain','progress','fadeOut','cut','zoom'].forEach(id => {
+    $('#' + id).checked = !!state.cfg[id];
+    $('#' + id).onchange = (e) => { state.cfg[id] = e.target.checked; };
+  });
+  $('#mvol').value = state.cfg.musicVolume;
+  $('#mvolv').textContent = Math.round(state.cfg.musicVolume * 100) + '%';
+  $('#mvol').oninput = (e) => {
+    state.cfg.musicVolume = Number(e.target.value);
+    $('#mvolv').textContent = Math.round(e.target.value * 100) + '%';
+  };
+
+  const syncCredits = () => { $('#creditsBox').style.display = state.cfg.credits ? 'block' : 'none'; };
+  $('#credits').checked = !!state.cfg.credits;
+  $('#credits').onchange = (e) => { state.cfg.credits = e.target.checked; syncCredits(); };
+  syncCredits();
+  ['creditsHeading', 'creditsText'].forEach(id => {
+    $('#' + id).value = state.cfg[id] || '';
+    $('#' + id).oninput = (e) => { state.cfg[id] = e.target.value; };
+  });
+  $('#creditsDuration').value = state.cfg.creditsDuration || 10;
+  $('#creditsDuration').oninput = (e) => {
+    state.cfg.creditsDuration = Math.min(60, Math.max(3, Number(e.target.value) || 10));
+  };
+  [['creditsLogo', 'creditsLogoBtn', 'creditsLogoFile', 'creditsLogoName', 'creditsLogoClear'],
+   ['creditsBg', 'creditsBgBtn', 'creditsBgFile', 'creditsBgName', 'creditsBgClear']].forEach(([key, btn, file, nm, clr]) => {
+    const show = () => {
+      $('#' + nm).textContent = state.cfg[key] ? '✓ ' + state.cfg[key].split('/').pop().replace(/^\d+_/, '') : 'بدون';
+    };
+    show();
+    $('#' + btn).onclick = () => $('#' + file).click();
+    $('#' + clr).onclick = () => { state.cfg[key] = ''; show(); };
+    $('#' + file).onchange = async (e) => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        const fd = new FormData();
+        fd.append('file', f);
+        const r = await fetch('/api/upload-image', {method: 'POST', body: fd});
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || 'فشل رفع الصورة');
+        state.cfg[key] = j.file;
+        show();
+      } catch (err) { toast('مشكلة: ' + err.message); }
+    };
+  });
+}
+
+const drop = $('#drop');
+drop.onclick = () => $('#file').click();
+$('#changeBtn').onclick = () => $('#file').click();
+$('#file').onchange = (e) => e.target.files[0] && uploadFile(e.target.files[0]);
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, (e) => {
+  e.preventDefault(); drop.classList.add('hot');
+}));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, (e) => {
+  e.preventDefault(); drop.classList.remove('hot');
+}));
+drop.addEventListener('drop', (e) => {
+  const f = e.dataTransfer.files[0];
+  if (f) uploadFile(f);
+});
+
+async function uploadFile(file) {
+  drop.innerHTML = '<div class="ico">⏳</div><b>بيرفع…</b><span>' + file.name + '</span>';
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const r = await fetch('/api/upload', {method: 'POST', body: fd});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'فشل الرفع');
+    state.video = j;
+    showVideo(j);
+    toast('الفيديو اترفع ✔');
+  } catch (e) {
+    toast('مشكلة: ' + e.message);
+    resetDrop();
+  }
+}
+
+function resetDrop() {
+  drop.innerHTML = '<div class="ico">⬆</div><b>اسحب الفيديو هنا أو اضغط للاختيار</b><span>MP4 · MOV · MKV — لحد 6 جيجا</span>';
+}
+
+function showVideo(v) {
+  drop.style.display = 'none';
+  $('#filecard').classList.add('show');
+  $('#fname').textContent = v.name;
+  $('#fmeta').textContent = `${v.width}×${v.height} · ${v.duration.toFixed(1)} ث · ${v.sizeMB} ميجا`;
+  $('#poster').src = `/api/frame?file=${encodeURIComponent(v.file)}&at=1&w=320`;
+  $('#empty').style.display = 'none';
+  const vid = $('#vid');
+  vid.style.display = 'block';
+  vid.src = v.url;
+  vid.onloadedmetadata = () => { $('#tc').textContent = `00:00 / ${fmt(vid.duration)}`; };
+  $('#badge').style.display = 'block';
+  $('#transcribeBtn').style.display = 'block';
+  $('#renderBtn').disabled = false;
+}
+
+const vid = $('#vid');
+$('#playBtn').onclick = () => {
+  if (!vid.src) return;
+  if (vid.paused) { vid.play(); $('#playBtn').textContent = '❚❚'; }
+  else { vid.pause(); $('#playBtn').textContent = '▶'; }
+};
+vid.ontimeupdate = () => {
+  $('#seek').value = vid.duration ? (vid.currentTime / vid.duration) * 100 : 0;
+  $('#tc').textContent = `${fmt(vid.currentTime)} / ${fmt(vid.duration)}`;
+};
+$('#seek').oninput = (e) => {
+  if (!vid.duration) return;
+  vid.currentTime = (e.target.value / 100) * vid.duration;
+};
+
+$('#transcribeBtn').onclick = async () => {
+  if (!state.video) return;
+  $('#transcribeBtn').disabled = true;
+  setProgress('#tprog', 0.02, '#tstage', '#tpct', 'بيبدأ…');
+  try {
+    const r = await fetch('/api/transcribe', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({file: state.video.file, model: 'small', lang: 'ar'}),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    watchJob(j.jobId, (job) => {
+      setProgress('#tprog', job.progress, '#tstage', '#tpct', job.stage);
+      if (job.status === 'done') {
+        state.words = job.result.words || [];
+        renderWords();
+        toast(`اتفرّغ ${state.words.length} كلمة ✔`);
+        $('#transcribeBtn').disabled = false;
+      }
+      if (job.status === 'error') {
+        $('#tstage').textContent = job.error || 'فشل';
+        $('#transcribeBtn').disabled = false;
+      }
+    });
+  } catch (e) {
+    toast('مشكلة: ' + e.message);
+    $('#transcribeBtn').disabled = false;
+  }
+};
+
+async function watchJob(jobId, onJob) {
+  const seen = new Set();
+  if (window._es) window._es.close();
+  window._es = new EventSource('/api/events');
+  const handle = (job) => { if (job.id === jobId) onJob(job); };
+  window._es.onmessage = (m) => {
+    try { const d = JSON.parse(m.data); if (d.kind === 'job') handle(d.job); } catch {}
+  };
+  const poll = setInterval(async () => {
+    try {
+      const j = await fetch('/api/jobs/' + jobId).then(r => r.json());
+      if (j && j.id && !seen.has(j.status + '|' + Math.round(j.progress * 100))) {
+        seen.add(j.status + '|' + Math.round(j.progress * 100));
+        handle(j);
+      }
+      if (j.status === 'done' || j.status === 'error') clearInterval(poll);
+    } catch {}
+  }, 2500);
+  setTimeout(() => clearInterval(poll), 1000 * 60 * 60 * 3);
+}
+
+function renderWords() {
+  const wrap = $('#words');
+  $('#wcount').textContent = state.words.length + ' كلمة';
+  $('#wordsEmpty').style.display = state.words.length ? 'none' : 'block';
+  wrap.innerHTML = state.words.map((w, i) => `
+    <div class="wrow">
+      <input class="t" data-i="${i}" data-f="text" value="${esc(w.text)}" />
+      <input type="number" step="0.05" data-i="${i}" data-f="start" value="${w.start.toFixed(2)}" title="بداية" />
+      <input type="number" step="0.05" data-i="${i}" data-f="end" value="${w.end.toFixed(2)}" title="نهاية" />
+      <button data-del="${i}" title="حذف">✕</button>
+    </div>`).join('');
+  wrap.querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => {
+      const i = +inp.dataset.i, f = inp.dataset.f;
+      state.words[i][f] = f === 'text' ? inp.value : Number(inp.value);
+    };
+  });
+  wrap.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = () => { state.words.splice(+b.dataset.del, 1); renderWords(); };
+  });
+}
+const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+$('#addWord').onclick = () => {
+  const last = state.words[state.words.length - 1];
+  const start = last ? last.end + 0.1 : 0;
+  state.words.push({text: 'كلمة', start, end: start + 0.5});
+  renderWords();
+};
+$('#clearWords').onclick = () => { state.words = []; renderWords(); };
+
+$('#renderBtn').onclick = async () => {
+  if (!state.video) return toast('ارفع فيديو الأول');
+  const btn = $('#renderBtn');
+  btn.disabled = true;
+  $('#rerr').classList.remove('show');
+  setProgress('#rprog', 0.01, '#rstage', '#rpct', 'بيبعت الطلب…');
+  showPage('result');
+  try {
+    const props = {
+      ...state.cfg,
+      video: state.video.file,
+      words: state.words,
+      duration: state.video.duration,
+      segments: buildSegments(),
+    };
+    const r = await fetch('/api/render', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(props),
+    });
+    const raw = await r.text();
+    let j; try { j = JSON.parse(raw); } catch (e) { throw new Error('السيرفر رجّع رد غير متوقع (' + r.status + ') — بص على نافذة الأوامر'); }
+    if (!r.ok) throw new Error(j.error);
+    trackRender(j.jobId, btn);
+  } catch (e) {
+    toast('مشكلة: ' + e.message);
+    btn.disabled = false;
+  }
+};
+
+function trackRender(jobId, btn) {
+  state.renderJob = jobId;
+  $('#resultEmpty').style.display = 'none';
+  watchJob(jobId, (job) => {
+      setProgress('#rprog', job.progress, '#rstage', '#rpct', job.stage);
+      if (job.status === 'done') {
+        $('#out').classList.add('show');
+        $('#outvid').src = job.url;
+        $('#download').href = job.url;
+        $('#openfile').href = job.url;
+        $('#outspec').textContent = `${job.sizeMB} ميجا · ${job.elapsed} ثانية` + (job.directorNote ? ' · ' + job.directorNote : '');
+        if (job.thumbUrl) {
+          $('#thumb').href = job.thumbUrl;
+          $('#thumb').style.display = 'inline-flex';
+        }
+        btn.disabled = false;
+        showPage('result');
+        toast('الفيديو جاهز ✔');
+      }
+      if (job.status === 'error') {
+        $('#rerr').classList.add('show');
+        $('#rerr').textContent = job.error || 'فشل الرندر';
+        btn.disabled = false;
+      }
+  });
+}
+
+function buildSegments() {
+  if (!state.cfg.cut || !state.words.length || !state.video) {
+    return [{fromF: 0, durF: Math.round(state.video.duration * 30), atF: 0}];
+  }
+  const fps = 30;
+  const segs = [];
+  let atF = 0;
+  let prevEnd = 0;
+  const words = state.words;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const gap = w.start - prevEnd;
+    if (gap > 1.4) {
+      const fromF = Math.round(prevEnd * fps);
+      const durF = Math.round((w.start - 0.12 - prevEnd) * fps);
+      if (durF > 6) { segs.push({fromF, durF, atF}); atF += durF; }
+    }
+    prevEnd = w.end;
+  }
+  const total = Math.round(state.video.duration * fps);
+  if (total - Math.round(prevEnd * fps) > 8) {
+    segs.push({fromF: Math.round(prevEnd * fps), durF: total - Math.round(prevEnd * fps), atF});
+  }
+  return segs.length ? segs : [{fromF: 0, durF: total, atF: 0}];
+}
+
+state.storyImages = [];
+state.storyClips = [];
+window.storyMedia = () => ({images: state.storyImages, clips: state.storyClips});
+const showStoryClips = () => { $('#storyClipName').textContent = state.storyClips.length ? '✓ ' + state.storyClips.length + ' تسجيل' : 'بدون'; };
+$('#storyClipBtn').onclick = () => $('#storyClipFile').click();
+$('#storyClipClear').onclick = () => { state.storyClips = []; showStoryClips(); };
+$('#storyClipFile').onchange = async (e) => {
+  const files = [...e.target.files]; e.target.value = '';
+  for (const f of files) {
+    try {
+      const fd = new FormData(); fd.append('file', f);
+      const r = await fetch('/api/upload-clip', {method: 'POST', body: fd}); const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'فشل رفع الفيديو');
+      state.storyClips.push(j.file); showStoryClips();
+    } catch (err) { toast('مشكلة: ' + err.message); }
+  }
+};
+const showStoryImgs = () => {
+  $('#storyImgName').textContent = state.storyImages.length ? '✓ ' + state.storyImages.length + ' صورة' : 'بدون';
+};
+$('#storyText').oninput = () => {
+  const words = ($('#storyText').value.match(/\S+/g) || []).filter(w => !w.startsWith('#')).length;
+  const mins = words / 2.3 / 60;
+  $('#storyEst').textContent = words + ' كلمة' + (words ? ' ≈ ' + (mins < 1 ? Math.round(mins * 60) + ' ثانية' : mins.toFixed(1) + ' دقيقة') + ' فيديو' : '');
+};
+const STORY_SAMPLE = `## إيه هي الفكرة؟
+# تقنية البومودورو
+[رسمة: ساعة]
+تقنية بسيطة بتخليك تركز *٢٥ دقيقة* من غير ما تشتت. بتشتغل، وبعدين بتاخد راحة قصيرة.
+
+# السر في الراحة
+[رسمة: بطارية]
+المخ زي البطارية، بيتعب لو فضلت شغال ساعات من غير توقف. *خمس دقايق راحة* بتفرق جداً.
+
+## إزاي تطبقها؟
+# الخطوات
+[رسمة: هدف]
+اختار مهمة واحدة بس، وظبط المؤقت على *٢٥ دقيقة*، واشتغل من غير موبايل.
+
+# بعد أربع جولات
+[رسمة: صح]
+بعد ما تخلص أربع جولات، خد راحة أطول *نص ساعة*. وكده تكون خلصت شغل كتير من غير إرهاق.
+
+# جرّبها النهاردة
+[رسمة: فكرة]
+ابدأ بجولة واحدة بس النهاردة، وشوف الفرق بنفسك.`;
+$('#storySample').onclick = () => { $('#storyText').value = STORY_SAMPLE; $('#storyText').oninput(); };
+$('#storyImgBtn').onclick = () => $('#storyImgFile').click();
+$('#storyImgClear').onclick = () => { state.storyImages = []; showStoryImgs(); };
+$('#storyImgFile').onchange = async (e) => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  for (const f of files) {
+    try {
+      const fd = new FormData();
+      fd.append('file', f);
+      const r = await fetch('/api/upload-image', {method: 'POST', body: fd});
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'فشل رفع الصورة');
+      state.storyImages.push(j.file);
+      showStoryImgs();
+    } catch (err) { toast('مشكلة: ' + err.message); }
+  }
+};
+$('#storyBtn').onclick = async () => {
+  const script = $('#storyText').value.trim();
+  if (!script) return toast('اكتب السكريبت الأول');
+  if (window.visualSceneReview && !await window.visualSceneReview.beforeRender()) return;
+  let visualPayload = {};
+  try { visualPayload = window.visualSceneReview?.payload() || {}; }
+  catch (e) { return toast(e.message); }
+  const btn = $('#storyBtn');
+  btn.disabled = true;
+  $('#rerr').classList.remove('show');
+  setProgress('#rprog', 0.01, '#rstage', '#rpct', 'بيبعت السكريبت…');
+  showPage('result');
+  try {
+    const r = await fetch('/api/story', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        script, fast: $('#storyFast').checked, disclaimer: $('#storyDisclaimer').checked, size: $('#storySize').value, voice: $('#storyVoice').value, rate: $('#storyRate').value, tone: $('#storyTone').value, geminiKey: $('#storyVoice').value.startsWith('gemini:') ? $('#gemKey').value.replace(/[^\x21-\x7E]/g, '') : '', fixPron: $('#storyFixPron').checked,
+        director: $('#directorOn').checked, groqKey: $('#directorOn').checked ? $('#groqKey').value.replace(/[^\x21-\x7E]/g, '') : '',
+        ...visualPayload,
+        images: state.storyImages, cfg: state.cfg,
+      }),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    trackRender(j.jobId, btn);
+  } catch (e) {
+    toast('مشكلة: ' + e.message);
+    btn.disabled = false;
+  }
+};
+
+const PAGES = ['story', 'edit', 'settings', 'result'];
+function showPage(name) {
+  if (!PAGES.includes(name)) name = 'story';
+  PAGES.forEach((x) => {
+    $('#pg-' + x).classList.toggle('on', x === name);
+    document.querySelector('[data-page="' + x + '"]').classList.toggle('on', x === name);
+  });
+  if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', () => showPage(location.hash.slice(1)));
+showPage(location.hash.slice(1) || 'story');
+
+boot();
+
+(() => {
+  const on = $('#directorOn'), box = $('#groqKeyBox'), key = $('#groqKey');
+    const sync = () => { box.style.display = on.checked ? '' : 'none'; };
+  on.addEventListener('change', sync);
+  sync();
+})();
+
+(() => {
+  const sel = $('#storyVoice'), box = $('#gemKeyBox'), key = $('#gemKey');
+  try { key.value = localStorage.getItem('gemKey') || ''; } catch (e) {}
+  const sync = () => { box.style.display = sel.value.startsWith('gemini:') ? '' : 'none'; };
+  sel.addEventListener('change', sync);
+  key.addEventListener('input', () => { try { localStorage.setItem('gemKey', key.value.trim()); } catch (e) {} });
+  sync();
+})();
+</script>
+<style>
+#visualPlanSection {margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--canvas);scroll-margin-top:90px}
+.visual-scene-card {padding:14px;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}
+@media(max-width:1080px){#visualPlanSection {scroll-margin-top:235px}}
+@media(max-width:600px){#visualPlanSection {margin-inline:-10px;padding:10px}.visual-scene-card {padding:10px}.visual-scene-card .note {font-size:11.5px;line-height:1.8}}
+.visual-scene-card label {display:block;margin:10px 0 5px;font-size:13px;font-weight:700}
+.visual-scene-card select,.visual-scene-card textarea {width:100%;min-width:0;box-sizing:border-box}
+.visual-scene-card textarea {min-height:90px}
+.visual-source {font-size:13px;line-height:1.8;color:var(--muted);overflow-wrap:anywhere}
+details.adv {margin:14px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--canvas)}
+details.adv > summary {cursor:pointer;list-style:none;padding:13px 16px;font-weight:800;font-size:13.5px;color:var(--muted);user-select:none}
+details.adv > summary::-webkit-details-marker {display:none}
+details.adv > summary::after {content:'▾';float:left;margin-inline-start:6px;color:var(--muted)}
+details.adv[open] > summary::after {content:'▴'}
+details.adv .adv-b {padding:2px 14px 6px}
+</style>
+<script src="/visual-plan-ui.js"></script>
+</body>
+</html>

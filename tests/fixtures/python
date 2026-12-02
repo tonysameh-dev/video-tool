@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Test stand-in for the TTS worker: writes a short silent wav per scene + result.json (no network).
+exec python3 "$(dirname "$0")/fake_tts.py" "$@"

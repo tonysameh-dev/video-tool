@@ -1,0 +1,29 @@
+{
+  "name": "video-tool",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "أداة فيديو احترافية: كابشن عربي تلقائي + حركة كاميرا + تلوين + صوت",
+  "scripts": {
+    "start": "node server.js",
+    "postinstall": "node scripts/setup.js",
+    "dev": "node --watch server.js",
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx Pro out/video.mp4",
+    "test:visuals": "node --test tests/*.test.js",
+    "test:flow": "node tests/server-flow.mjs",
+    "demo:visuals": "node scripts/render-visual-demo.js",
+    "demo:timeline": "node scripts/render-timeline-demo.js"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.545",
+    "@remotion/cli": "4.0.545",
+    "@remotion/google-fonts": "4.0.545",
+    "@remotion/renderer": "4.0.545",
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.545"
+  }
+}

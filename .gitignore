@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+out/
+tmp/
+uploads/
+*.mp4
+*.mov
+.env
+.env.*
+*.log
+__pycache__/
+.DS_Store
